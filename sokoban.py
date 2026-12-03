@@ -1,10 +1,15 @@
 # Integrants del grup: Joel Balague Rebert i Jan Pros Rubinat
-# Multiban SAT encoding exercise
-# Complete the TODO blocks with Python code and CNF constraints.
-# Use the existing variable helpers so that plan decoding works.
-# State steps are 0..max_steps, action turns are 0..max_steps-1.
-# changes[(row, col)] must contain the candidate actions modifying that cell.
-# actions must contain this player's walking and pushing candidates for the turn.
+
+# Exercici de codificació SAT multijugador
+# Completa els blocs TODO amb codi Python i restriccions CNF.
+# Utilitza les funcions auxiliars de variables existents perquè
+# la descodificació del pla funcioni correctament.
+# Els passos d'estat són de 0 a max_steps.
+# Els torns d'acció són de 0 a max_steps-1.
+# changes[(row, col)] ha de contenir les accions candidates
+# que modifiquen aquella cel·la.
+# actions ha de contenir les accions candidates de moviment
+# i d'empenta d'aquest jugador per al torn.
 
 import sys
 from collections import defaultdict
@@ -50,12 +55,12 @@ def read_sokoban(path):
     for row in padded_cells:
         for item in row:
             if item not in allowed:
-                raise ValueError(f"Unknown board symbol: {item!r}")
+                raise ValueError(f"Símbol del tauler desconegut: {item!r}")
             if item in counts:
                 counts[item] += 1
 
     if counts[PLAYER] != 1 or counts[SECOND_PLAYER] != 1:
-        raise ValueError("The board must contain exactly one @ and one &.")
+        raise ValueError("El tauler ha de contenir exactament un @ i un &.")
 
     for row in padded_cells:
         print(''.join(row))
@@ -97,33 +102,39 @@ def solve(path, max_steps):
     players = ('P', 'P2')
     occupants = (*players, 'B', 'F')
 
-    # Task 1: Initial and final states.
+    # Tasca 1: Estats inicials i finals.
     for row in range(sokoban.num_rows):
         for col in range(sokoban.num_cols):
             item = sokoban.cells[row][col]
             if item == WALL:
                 continue
-            # TODO: Handle each board symbol and add its state constraints.
+            # TODO: Gestiona cada símbol del tauler i afegeix
+            # les restriccions corresponents als estats.
             pass
 
-    # Task 2: Cell occupancy.
-    # TODO: Generate the occupancy constraints across cells and state steps.
+    # Tasca 2: Ocupació de les cel·les.
+    # TODO: Genera les restriccions d'ocupació
+    # per a totes les cel·les i tots els passos d'estat.
 
-    # Tasks 2-5: Actions, persistence and conflicts
+    # Tasques 2-5: Accions, persistència i conflictes
     for s in range(max_steps):
         changes = defaultdict(list)
         for player in players:
             actions = []
 
-            # Task 3: Walking and pushing actions.
-            # TODO: Generate the action candidates for this player and turn.
-            # Add their preconditions and effects, populate actions, and update changes.
+            # Tasca 3: Accions de moviment i d'empenta.
+            # TODO: Genera les accions candidates per a aquest
+            # jugador i aquest torn.
+            # Afegeix-ne les precondicions i els efectes,
+            # omple actions i actualitza changes.
 
-            # TODO: Select exactly one action for this player and turn.
+            # TODO: Selecciona exactament una acció
+            # per a aquest jugador i aquest torn.
             pass
-            # TODO: Keep the player ownership information needed for conflicts.
+            # TODO: Conserva la informació sobre la propietat
+            # de les accions necessària per gestionar els conflictes.
 
-        # Task 4: Explanatory frame clauses
+        # Tasca 4: Clàusules explicatives de persistència
         for row in range(sokoban.num_rows):
             for col in range(sokoban.num_cols):
                 if sokoban.cells[row][col] == WALL:
@@ -133,21 +144,24 @@ def solve(path, max_steps):
                 for item in occupants:
                     before = cell(pool, row, col, item, s)
                     after = cell(pool, row, col, item, s+1)
-                    # TODO: Add the CNF constraints for this case.
+                    # TODO: Afegeix les restriccions CNF
+                    # corresponents a aquest cas.
                     pass
 
-                # Task 5: Conflicting actions from different players.
-                # TODO: Find the incompatible pairs and add their constraints.
+                # Tasca 5: Accions en conflicte de jugadors diferents.
+                # TODO: Troba les parelles d'accions incompatibles
+                # i afegeix-ne les restriccions corresponents.
 
 
 
-    # Remove this guard after completing all CNF constraints.
-    raise NotImplementedError("Complete the CNF constraints first.")
+    # Elimina aquesta protecció quan hagis completat
+    # totes les restriccions CNF.
+    raise NotImplementedError("Completa primer les restriccions CNF.")
 
     solver = SatSolver.from_name("Cadical300")
     solver.add_clauses(cnf.clauses())
     has_solution = solver.solve()
-    print('Has solution?', has_solution)
+    print('Hi ha una solució?', has_solution)
 
     if has_solution:
         true_literals = [
@@ -165,8 +179,9 @@ def solve(path, max_steps):
 
         if any(not direction for turn in actions for direction in turn):
             raise RuntimeError(
-                "The model is missing an action for a player. "
-                "Check the action-count constraints and variable names."
+                "Al model li falta una acció per a un jugador. "
+                "Comprova les restriccions del nombre d'accions "
+                "i els noms de les variables."
             )
 
         print(actions)
@@ -175,5 +190,5 @@ def solve(path, max_steps):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("Usage: python sokoban.py INSTANCE TURNS")
+        raise SystemExit("Ús: python sokoban.py INSTÀNCIA TORNS")
     solve(sys.argv[1], int(sys.argv[2]))
